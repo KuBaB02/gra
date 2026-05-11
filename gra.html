@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Feed Management Game</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f7f2;
+      margin: 0;
+      padding: 14px;
+      color: #222;
+    }
+
+    h1, h2 {
+      text-align: center;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: auto;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+
+    .feed-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 15px;
+      margin-top: 20px;
+    }
+
+    button {
+      background: #4f8c45;
+      color: white;
+      border: none;
+      padding: 12px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 14px;
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    button:hover {
+      background: #3d6e35;
+    }
+
+    .log {
+      margin-top: 25px;
+      background: white;
+      padding: 15px;
+      border-radius: 14px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      height: 220px;
+      overflow-y: auto;
+    }
+
+    .round-box {
+      text-align: center;
+      margin-bottom: 20px;
+      font-size: 22px;
+      font-weight: bold;
+    }
+
+    .danger {
+      color: #c0392b;
+      font-weight: bold;
+    }
+
+    .good {
+      color: #1e8449;
+      font-weight: bold;
+    }
+
+    .final {
+      margin-top: 25px;
+      text-align: center;
+      font-size: 24px;
+      font-weight: bold;
+    }
+
+    .restart {
+      max-width: 300px;
+      margin: 20px auto;
+    }
+
+    @media (max-width: 768px) {
+
+      body {
+        padding: 10px;
+      }
+
+      h1 {
+        font-size: 28px;
+      }
+
+      h2 {
+        font-size: 18px;
+      }
+
+      .stats {
+        grid-template-columns: 1fr;
+      }
+
+      .feed-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .card {
+        padding: 16px;
+      }
+
+      button {
+        padding: 16px;
+        font-size: 18px;
+      }
+
+      .log {
+        height: 180px;
+      }
+
+      .final {
+        font-size: 20px;
+      }
+    }
+
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <h1>🐄 Feed Management Challenge</h1>
+  <h2>Balance Cost, Health and Milk Production</h2>
+
+  <div class="round-box">
+    📅 Round: <span id="round">1</span> / 5
+  </div>
+
+  <div class="stats">
+    <div class="card">
+      <h3>💰 Budget</h3>
+      <p id="budget">100</p>
+    </div>
+
+    <div class="card">
+      <h3>❤️ Animal Health</h3>
+      <p id="health">50</p>
+    </div>
+
+    <div class="card">
+      <h3>🥛 Milk Production</h3>
+      <p id="milk">0</p>
+    </div>
+  </div>
+
+  <div class="feed-grid" id="feedGrid"></div>
+
+  <div class="log" id="log">
+    <p>Game started. Feed your dairy cow wisely.</p>
+  </div>
+
+  <div class="final" id="finalMessage"></div>
+
+  <div class="restart">
+    <button onclick="restartGame()">Restart Game</button>
+  </div>
+
+</div>
+
+<script>
+
+const feeds = [
+  {
+    name: "🌾 Hay",
+    cost: 10,
+    health: 10,
+    milk: 6,
+    text: "Hay improves digestion and keeps cows healthy."
+  },
+  {
+    name: "🍫 Chocolate",
+    cost: 7,
+    health: -14,
+    milk: -4,
+    text: "Chocolate is dangerous for animals."
+  },
+  {
+    name: "🌽 Corn",
+    cost: 14,
+    health: 4,
+    milk: 12,
+    text: "Corn increases energy and milk production."
+  },
+  {
+    name: "🧪 Cheap Feed",
+    cost: 6,
+    health: -8,
+    milk: 3,
+    text: "Low quality feed saves money but harms health."
+  },
+  {
+    name: "💊 Vitamins",
+    cost: 12,
+    health: 12,
+    milk: 4,
+    text: "Vitamins support immunity and overall health."
+  },
+  {
+    name: "🦠 Moldy Feed",
+    cost: 4,
+    health: -16,
+    milk: -6,
+    text: "Moldy feed can seriously damage animal health."
+  },
+  {
+    name: "💧 Fresh Water",
+    cost: 5,
+    health: 14,
+    milk: 6,
+    text: "Water is essential for milk production."
+  },
+  {
+    name: "🍟 Fast Food Waste",
+    cost: 3,
+    health: -18,
+    milk: -8,
+    text: "Processed food waste is very unhealthy for cows."
+  },
+  {
+    name: "🌱 Grass",
+    cost: 8,
+    health: 8,
+    milk: 5,
+    text: "Fresh grass is natural and healthy for cows."
+  },
+  {
+    name: "🧃 Sugary Drinks",
+    cost: 6,
+    health: -10,
+    milk: -2,
+    text: "Too much sugar causes health problems."
+  },
+  {
+    name: "🌿 Alfalfa",
+    cost: 15,
+    health: 11,
+    milk: 10,
+    text: "Alfalfa is rich in protein and nutrients."
+  },
+  {
+    name: "🧼 Cleaning Chemicals",
+    cost: 2,
+    health: -25,
+    milk: -12,
+    text: "Chemicals are toxic and dangerous for animals."
+  }
+];
+
+let budget = 100;
+let health = 50;
+let milk = 0;
+let round = 1;
+let gameOver = false;
+
+const budgetEl = document.getElementById("budget");
+const healthEl = document.getElementById("health");
+const milkEl = document.getElementById("milk");
+const roundEl = document.getElementById("round");
+const logEl = document.getElementById("log");
+const feedGrid = document.getElementById("feedGrid");
+const finalMessage = document.getElementById("finalMessage");
+
+function renderFeeds() {
+  feedGrid.innerHTML = "";
+
+  feeds.forEach(feed => {
+    const card = document.createElement("div");
+    card.className = "card";
+
+    card.innerHTML = `
+      <h3>${feed.name}</h3>
+      <p><strong>Cost:</strong> ${feed.cost}</p>
+      <p><strong>Health:</strong> ${feed.health > 0 ? '+' : ''}${feed.health}</p>
+      <p><strong>Milk:</strong> ${feed.milk > 0 ? '+' : ''}${feed.milk}</p>
+      <button onclick="chooseFeed('${feed.name}')">Feed Cow</button>
+    `;
+
+    feedGrid.appendChild(card);
+  });
+}
+
+function chooseFeed(feedName) {
+
+  if (gameOver) return;
+
+  const feed = feeds.find(f => f.name === feedName);
+
+  if (budget < feed.cost) {
+    addLog("❌ Not enough budget.", "danger");
+    return;
+  }
+
+  budget -= feed.cost;
+  health += feed.health;
+  milk += feed.milk;
+
+  if (health > 100) health = 100;
+  if (health < 0) health = 0;
+
+  addLog(`${feed.name}: ${feed.text}`);
+
+  round++;
+
+  updateUI();
+
+  if (round > 5 || health <= 0 || budget <= 0) {
+    endGame();
+  }
+}
+
+function updateUI() {
+  budgetEl.textContent = budget;
+  healthEl.textContent = health;
+  milkEl.textContent = milk;
+  roundEl.textContent = Math.min(round, 5);
+}
+
+function addLog(message, className = "") {
+  const p = document.createElement("p");
+  p.innerHTML = message;
+
+  if (className) {
+    p.classList.add(className);
+  }
+
+  logEl.prepend(p);
+}
+
+function endGame() {
+  gameOver = true;
+
+  let result = "";
+
+  if (health <= 0) {
+    result = "☠️ Your cow became unhealthy.";
+  }
+  else if (milk >= 40 && health >= 60) {
+    result = "🏆 Excellent farmer! Healthy cows and high milk production.";
+  }
+  else if (milk >= 25) {
+    result = "👍 Good result. Your farm is doing well.";
+  }
+  else {
+    result = "⚠️ Your feeding strategy needs improvement.";
+  }
+
+  finalMessage.innerHTML = `
+    Final Health: ${health}<br>
+    Final Milk Production: ${milk}<br><br>
+    ${result}
+  `;
+
+  addLog("🎮 Game Over");
+}
+
+function restartGame() {
+  budget = 100;
+  health = 50;
+  milk = 0;
+  round = 1;
+  gameOver = false;
+
+  finalMessage.innerHTML = "";
+
+  logEl.innerHTML = "<p>Game restarted.</p>";
+
+  updateUI();
+}
+
+renderFeeds();
+updateUI();
+
+</script>
+
+</body>
+</html>
